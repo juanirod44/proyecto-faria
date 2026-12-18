@@ -223,7 +223,8 @@ h3{font-size:18px;margin:26px 0 10px}
 <div class="rule"><span class="pill bad">No cumplida</span><p>El promedio queda por debajo del 80%.</p></div>
 <div class="rule"><span class="pill live">En curso</span><p>La semana todavía no terminó, así que el número puede cambiar.</p></div>
 </div>
-<p class="note">La racha cuenta cuántas semanas seguidas fueron cumplidas o perfectas. Se corta con la primera semana no cumplida.</p>
+<p class="note">La racha de días cuenta cuántos días seguidos fueron cumplidos o perfectos. Se corta con un día no cumplido o sin cargar. El día de hoy no la corta hasta que termina. La racha de semanas funciona igual, con semanas cumplidas o perfectas.</p>
+<p class="note">Los días perfectos no tienen racha propia: se cuentan en total, junto con la mejor cadena, y sirven para desbloquear logros. Además de la racha actual siempre se muestran el porcentaje de los últimos 30 días y la mejor racha, para que un mal día no borre todo lo hecho.</p>
 </section>
 
 <section id="ahora">
@@ -251,8 +252,12 @@ h3{font-size:18px;margin:26px 0 10px}
 <p class="sub" id="ahora-sub">Cargando los datos…</p>
 <div class="tiles">
   <div class="tile main"><div class="k">Puntaje de la semana en curso</div><div class="v num" id="t-score">—</div><div class="d" id="t-score-d"></div></div>
-  <div class="tile"><div class="k">Racha</div><div class="v num" id="t-racha">—</div><div class="d">semanas cumplidas seguidas</div></div>
+  <div class="tile"><div class="k">Racha de días</div><div class="v num" id="t-streak">—</div><div class="d" id="t-streak-d">días seguidos cumplidos</div></div>
+  <div class="tile"><div class="k">Racha de semanas</div><div class="v num" id="t-racha">—</div><div class="d">semanas cumplidas seguidas</div></div>
+  <div class="tile"><div class="k">Días perfectos</div><div class="v num" id="t-perf">—</div><div class="d" id="t-perf-d"></div></div>
+  <div class="tile"><div class="k">Últimos 30 días</div><div class="v num" id="t-30">—</div><div class="d" id="t-30-d"></div></div>
   <div class="tile"><div class="k">Estudio esta semana</div><div class="v num" id="t-horas">—</div><div class="d">horas de Administrativo</div></div>
+  <div class="tile"><div class="k">Estudio acumulado</div><div class="v num" id="t-total">—</div><div class="d">horas en total</div></div>
 </div>
 </section>
 
@@ -299,6 +304,25 @@ h3{font-size:18px;margin:26px 0 10px}
 <div class="weeks" id="weeks-list"></div>
 </section>
 
+<section id="logros">
+<style>
+.ach{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.a{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.a .bd{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:15px;border:2px dashed var(--idle);color:var(--muted)}
+.a.on .bd{background:var(--grad);color:#fff;border:0;box-shadow:0 6px 16px -8px var(--accent)}
+.a .tx{min-width:0;flex:1}
+.a .nm{font-weight:600;line-height:1.25;font-size:15px}
+.a .pg{font-size:13px;color:var(--muted);margin-top:2px}
+.a .meter{height:6px;margin-top:6px}
+.a .meter i{background:var(--accent2)}
+.a:not(.on) .nm{color:var(--muted)}
+@media (max-width:520px){.ach{grid-template-columns:1fr}}
+</style>
+<h2>Logros</h2>
+<p class="sub" id="logros-sub">Se desbloquean solos a medida que se cumple.</p>
+<div class="ach" id="ach"></div>
+</section>
+
 </main>
 
 <footer class="wrap">
@@ -319,7 +343,7 @@ footer p + p{margin-top:6px}
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!reduce)document.documentElement.classList.add('js-anim');
   var first=true;
-  var SEL='.steps li,section h2,.sub,.goals li,.pts,.rule,section h3,.note,.tile,.day,.week,.more';
+  var SEL='.a,.steps li,section h2,.sub,.goals li,.pts,.rule,section h3,.note,.tile,.day,.week,.more';
   var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.1}):null;
   function prep(){
     Array.prototype.forEach.call(document.querySelectorAll(SEL),function(n){
@@ -406,6 +430,51 @@ footer p + p{margin-top:6px}
     });
     showDay(Math.max(0,weekdayIndex()));
   })();
+  var LOGROS=[
+    {b:'1',n:'Primer día cumplido',k:'cumplidos',g:1},
+    {b:'3',n:'Racha de 3 días',k:'best',g:3},
+    {b:'7',n:'Racha de 7 días',k:'best',g:7},
+    {b:'14',n:'Racha de 14 días',k:'best',g:14},
+    {b:'30',n:'Racha de 30 días',k:'best',g:30},
+    {b:'50',n:'Racha de 50 días',k:'best',g:50},
+    {b:'★',n:'Primer día perfecto',k:'perfectos',g:1},
+    {b:'10★',n:'10 días perfectos',k:'perfectos',g:10},
+    {b:'S',n:'Primera semana cumplida',k:'semCump',g:1},
+    {b:'S★',n:'Primera semana perfecta',k:'semPerf',g:1},
+    {b:'50h',n:'50 horas de estudio',k:'tot',g:50},
+    {b:'100h',n:'100 horas de estudio',k:'tot',g:100}
+  ];
+  function stats(data,t){
+    var days=data.days.slice().sort(function(a,b){return a.date<b.date?-1:1}),
+        cur=0,best=0,ps=0,bestPerf=0,perfectos=0,cumplidos=0,tot=0,closed=[];
+    days.forEach(function(d){
+      if(d.date>t)return;
+      if(d.date===t&&!d.estado)return;
+      var ok=d.estado==='CUMPLIDO'||d.estado==='PERFECTO',perf=d.estado==='PERFECTO';
+      if(ok){cur++;cumplidos++;if(cur>best)best=cur}else cur=0;
+      if(perf){perfectos++;ps++;if(ps>bestPerf)bestPerf=ps}else ps=0;
+      closed.push(ok);
+      if(d.horas)tot+=d.horas;
+    });
+    var last=closed.slice(-30),lok=last.filter(Boolean).length;
+    var semCump=0,semPerf=0;
+    data.weeks.forEach(function(w){if(w.estado==='CUMPLIDA'||w.estado==='PERFECTA')semCump++;if(w.estado==='PERFECTA')semPerf++});
+    return {cur:cur,best:best,perfectos:perfectos,bestPerf:bestPerf,cumplidos:cumplidos,tot:tot,l30:last.length,l30ok:lok,semCump:semCump,semPerf:semPerf};
+  }
+  function renderLogros(st){
+    var box=$('ach');box.textContent='';var n=0;
+    LOGROS.forEach(function(l){
+      var v=st[l.k]||0,on=v>=l.g;if(on)n++;
+      var c=el('div','a'+(on?' on':''));
+      c.appendChild(el('div','bd',l.b));
+      var tx=el('div','tx');tx.appendChild(el('div','nm',l.n));
+      var shown=l.k==='tot'?h(Math.min(v,l.g)):String(Math.min(v,l.g));
+      tx.appendChild(el('div','pg',on?'Conseguido':shown+' de '+l.g));
+      if(!on){var m=el('div','meter'),i=el('i');i.style.width=Math.round(v/l.g*100)+'%';m.appendChild(i);tx.appendChild(m)}
+      c.appendChild(tx);box.appendChild(c);
+    });
+    $('logros-sub').textContent=n+' de '+LOGROS.length+' conseguidos. Se desbloquean solos a medida que se cumple.';
+  }
   function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date())}
   function parts(iso){var p=iso.split('-');return {y:+p[0],m:+p[1],d:+p[2]}}
   function short(iso){var p=parts(iso);return p.d+' '+MESES[p.m-1]}
@@ -503,7 +572,16 @@ footer p + p{margin-top:6px}
     renderDays(days,t);
     renderWeeks(weeks,ref);
 
-    prep();countUp('t-score');countUp('t-racha');countUp('t-horas');first=false;
+    var st=stats(data,t);
+    $('t-streak').textContent=String(st.cur);
+    $('t-streak-d').textContent=st.cur===0?(st.best>0?'mejor racha: '+st.best:'arranca con un día cumplido'):(st.cur===st.best?'es tu mejor racha':'mejor racha: '+st.best);
+    $('t-perf').textContent=String(st.perfectos);
+    $('t-perf-d').textContent=st.perfectos>0?'mejor cadena: '+st.bestPerf:'todavía ninguno';
+    $('t-30').textContent=st.l30>0?pct(st.l30ok/st.l30):'—';
+    $('t-30-d').textContent=st.l30>0?st.l30ok+' de '+st.l30+(st.l30===1?' día cumplido':' días cumplidos'):'sin días cargados';
+    $('t-total').textContent=h(st.tot);
+    renderLogros(st);
+    prep();countUp('t-score');countUp('t-streak');countUp('t-racha');countUp('t-perf');countUp('t-30');countUp('t-horas');countUp('t-total');first=false;
     if(data.updated){
       var u=new Date(data.updated);
       var f=new Intl.DateTimeFormat('es-AR',{timeZone:TZ,day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(u);
