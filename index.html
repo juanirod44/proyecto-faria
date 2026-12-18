@@ -760,7 +760,7 @@ footer p + p{margin-top:6px}
     if(calBuilt){calGrid()}
     showDay(curDay>=0?curDay:Math.max(0,weekdayIndex()));
     var pf=$('prefull');
-    if(t<FULL){pf.hidden=false;pf.textContent='Hasta el 28 de diciembre rigen los plazos, así que el día de hoy muestra lo que toca hoy. Los demás días muestran la rutina completa, que empieza el 28. Para ver qué toca cada fecha, abrí el calendario de abajo.'}else{pf.hidden=true}
+    if(t<FULL){pf.hidden=false;pf.textContent='Hasta el 28 de diciembre rigen los plazos introductorios, así que el día de hoy muestra lo que toca hoy. Los demás días muestran la rutina completa, que empieza el 28. Para ver qué toca cada fecha, abrí el calendario de abajo.'}else{pf.hidden=true}
     prep();countUp('t-score');countUp('t-streak');countUp('t-racha');countUp('t-perf');countUp('t-30');countUp('t-horas');countUp('t-total');first=false;
     if(data.updated){
       var u=new Date(data.updated);
