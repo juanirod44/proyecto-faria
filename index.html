@@ -161,14 +161,19 @@ body::before{background:radial-gradient(circle at 15% 8%,color-mix(in srgb,var(-
 .k-read .dot{background:var(--live)}.k-sleep .dot{background:var(--accent2);opacity:.55}.k-free .dot{background:var(--ok)}
 .k-work .dot{background:var(--muted)}
 .min{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px}
-.min b{font-family:var(--display);font-size:17px;display:block;margin-bottom:4px}
+.min summary{cursor:pointer;font-family:var(--display);font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.min summary::-webkit-details-marker{display:none}
+.min summary::after{content:"+";font-size:24px;line-height:1;color:var(--accent);transition:transform .25s}
+.min[open] summary::after{transform:rotate(45deg)}
+.min summary:focus-visible{outline:2px solid var(--accent2);outline-offset:4px;border-radius:6px}
+.min p{margin-top:10px;color:var(--muted);animation:fadeup .35s ease both}
 @media (max-width:520px){.tr{grid-template-columns:86px 12px 1fr;gap:10px}.tr .h{font-size:13px}}
 </style>
 <h2>Mi planificación semanal</h2>
 <p class="sub">Así se ordena cada día desde el 28 de diciembre hasta el día del examen de Administrativo, en febrero. Elegí un día para verlo.</p>
 <div class="dtabs" id="dtabs" role="tablist" aria-label="Día de la semana"></div>
 <div class="tl" id="tl" role="tabpanel" aria-live="polite"></div>
-<div class="min"><b>El día mínimo</b>Si el día se complica, lo mínimo que se cumple es: 3 bloques de Administrativo, 1 hora de video o de lectura, y el gimnasio. Lo primero que se recorta es el video, después la lectura. Nunca se tocan el Administrativo, el gimnasio ni el sueño.</div>
+<details class="min"><summary>¿Qué pasa en caso de que el día se complique?</summary><p>Lo mínimo que se cumple es: 3 bloques de Administrativo, 1 hora de video o de lectura, y el gimnasio. Lo primero que se recorta es el video, después la lectura. Nunca se tocan el Administrativo, el gimnasio ni el sueño.</p></details>
 </section>
 
 <section id="puntos">
@@ -357,15 +362,14 @@ footer p + p{margin-top:6px}
         ['8:00 a 12:00','Pasantía','','work'],
         ['12:00 a 13:00','Cocinar y almorzar','Se cocina doble para tener también la cena','free'],
         ['13:00 a 14:50','Administrativo, bloques 1 y 2','Dos bloques de 50 minutos','study'],
-        ['15:00 a 16:30','Gimnasio','','gym'],
-        ['16:30 a 17:00','Ducha','','free'],
+        ['15:00 a 17:00','Gimnasio','','gym'],
         ['17:00 a 18:50','Administrativo, bloques 3 y 4','Otros dos bloques de 50 minutos','study']);
       if(i===0||i===2||i===4){
         r.push(['19:00 a 22:00','Proyecto video','Corte fijo a las 22:00','project'],
           ['22:00 a 23:00','Cena y lectura','Se lee mientras se come','read']);
       }else{
         r.push(['19:00 a 21:00','Lectura','Sin celular','read'],
-          ['21:00 a 23:00','Película','Mientras se cena. Si se hace tarde, se termina al día siguiente','free']);
+          ['21:00 a 23:00','Película u otro ocio','Mientras se cena. Si se hace tarde, se termina al día siguiente','free']);
       }
     }else if(i===5){
       r.push(['9:00','Supermercado','','free'],
