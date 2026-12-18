@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto Juan Cruz</title>
+<meta name="claude:search" content="Página de seguimiento personal que muestra en vivo si Juan Cruz cumple lo que se propuso cada día y cada semana. Explica el sistema de puntos, lista los compromisos diarios y muestra las semanas y los días con barras de color. Estilo minimalista, verde y blanco, pensado para celular y computadora.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Idea: una sola columna angosta, mucho aire, la información de estado primero y la explicación después. */
+:root{
+  --bg:#faf7fb; --card:#ffffff; --ink:#1a1220; --muted:#6a6074; --line:#ece4ef;
+  --accent:#9c1b52; --accent2:#7b4be0; --grad:linear-gradient(100deg,#9c1b52 0%,#c0306f 45%,#7b4be0 100%);
+  --perfect:#12805c; --ok:#6dbd8d; --bad:#e0625a; --live:#d9a13f; --idle:#c9c0cf;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --body:'Instrument Sans','Segoe UI',system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#130d18; --card:#1c1422; --ink:#f3eef6; --muted:#a699b0; --line:#2d2237;
+    --accent:#e0569a; --accent2:#a98bf5; --grad:linear-gradient(100deg,#e0569a 0%,#c06ad6 50%,#a98bf5 100%);
+    --perfect:#2fb785; --ok:#5aa97a; --bad:#e8786f; --live:#e2b055; --idle:#4a3d55; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#130d18; --card:#1c1422; --ink:#f3eef6; --muted:#a699b0; --line:#2d2237;
+  --accent:#e0569a; --accent2:#a98bf5; --grad:linear-gradient(100deg,#e0569a 0%,#c06ad6 50%,#a98bf5 100%);
+  --perfect:#2fb785; --ok:#5aa97a; --bad:#e8786f; --live:#e2b055; --idle:#4a3d55; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15;letter-spacing:-0.01em}
+p{margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+section{padding:44px 0 0}
+.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h2{font-size:26px;margin-bottom:6px}
+.sub{color:var(--muted);margin-bottom:22px;max-width:60ch}
+.num{font-variant-numeric:tabular-nums}
+
+/* animaciones: solo si JS las activa; sin JS todo queda visible */
+.js-anim .rv{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.js-anim .rv.in{opacity:1;transform:none}
+.js-anim .rv:not(.in) .meter i,.js-anim .rv:not(.in) .bar i{width:0!important}
+.pt .bar i{transition:width .9s cubic-bezier(.2,.7,.2,1) .15s}
+.meter i{transition:width .9s cubic-bezier(.2,.7,.2,1) .15s}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,161,63,.55)}70%{box-shadow:0 0 0 8px rgba(217,161,63,0)}100%{box-shadow:0 0 0 0 rgba(217,161,63,0)}}
+.day.today .pill.live{animation:pulse 2.2s ease-out infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="wrap hero">
+<style>
+.hero{padding-top:56px}
+.hero h1{font-size:clamp(34px,7vw,52px);margin:10px 0 18px;font-weight:700}
+.hero .lead{font-size:18px;max-width:58ch}
+.hero .lead + .lead{margin-top:12px;color:var(--muted);font-size:16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px;padding:0;list-style:none;counter-reset:s}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.45;counter-increment:s}
+.steps li b{display:block;font-family:var(--display);font-size:16px;margin-bottom:2px}
+.steps li b::before{content:counter(s) ". ";color:var(--accent)}
+@media (max-width:600px){.steps{grid-template-columns:1fr}}
+.jump{margin-top:18px;font-size:15px}
+.jump a{color:var(--accent);font-weight:600;text-decoration:none;border-bottom:1.5px solid currentColor}
+.jump a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.hero{padding-top:0}
+.hero-top{min-height:92svh;display:flex;flex-direction:column;justify-content:center;position:relative;padding:48px 0 90px;will-change:transform,opacity}
+.hero h1{font-size:clamp(40px,10vw,76px);line-height:1.05}
+.hero .lead{font-size:19px}
+.cue{position:absolute;left:0;bottom:28px;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
+.cue i{width:10px;height:10px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg)}
+.steps{margin-top:0}
+body::before{content:"";position:fixed;inset:-30%;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle at 18% 12%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 45%),radial-gradient(circle at 85% 70%,color-mix(in srgb,var(--live) 12%,transparent),transparent 40%);
+  transform:translate3d(0,var(--sy,0px),0)}
+@keyframes rise{from{opacity:0;transform:translateY(42px)}to{opacity:1;transform:none}}
+@keyframes fadeup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(45deg)}50%{transform:translateY(6px) rotate(45deg)}}
+.hero h1 .w{display:inline-block}
+.js-anim .hero h1 .w{opacity:0;animation:rise 1s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*110ms + 150ms)}
+.js-anim .hero .lead{opacity:0;animation:fadeup .9s ease forwards;animation-delay:900ms}
+.js-anim .hero .jump{opacity:0;animation:fadeup .9s ease forwards;animation-delay:1150ms}
+.js-anim .cue{opacity:0;animation:fadeup .9s ease forwards;animation-delay:1500ms}
+.js-anim .cue i{animation:bob 1.8s ease-in-out infinite 2.4s}
+/* paleta magenta-violeta */
+.g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-top{min-height:100vh;min-height:100svh}
+.hero h1{font-size:clamp(42px,11.5vw,82px)}
+.jump a{display:inline-block;padding:13px 22px;border-radius:12px;background:var(--grad);color:#fff;border:0;text-decoration:none;font-weight:600;box-shadow:0 8px 22px -10px var(--accent)}
+.jump a:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
+.pts .pt .bar i{background:var(--grad)}
+.tile.main .v{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.day.today{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2)}
+.steps li b::before{color:var(--accent)}
+.more summary{color:var(--accent)}
+.cue i{border-color:var(--accent)}
+.pill.ok{color:#0b2a1b}
+body::before{background:radial-gradient(circle at 15% 8%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 45%),radial-gradient(circle at 88% 62%,color-mix(in srgb,var(--accent2) 18%,transparent),transparent 42%)}
+
+
+</style>
+<div class="hero-top" id="hero-top">
+<h1>Bienvenido al Proyecto A.Faría</h1>
+<p class="lead">Es una manera que tiene Juan Cruz de registrar su propio crecimiento. Se propone cosas concretas para cada día, anota cada noche si las cumplió y deja que los números digan la verdad.</p>
+<p class="jump"><a href="#ahora">Ir directo a cómo va ahora</a></p>
+<a class="cue" href="#paso" aria-label="Seguir bajando"><span>Deslizá</span><i></i></a>
+</div>
+<div id="paso"></div>
+<ol class="steps">
+<li><b>Se propone</b>Cada día tiene una lista fija de cosas por cumplir.</li>
+<li><b>Lo registra</b>Cada noche anota en una planilla qué hizo y qué no.</li>
+<li><b>Se calcula solo</b>La planilla lo convierte en un puntaje y esta página lo muestra.</li>
+</ol>
+</header>
+
+<main class="wrap">
+
+<section id="propuesto">
+<style>
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0;margin:0;list-style:none}
+.goals li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.goals li b{font-family:var(--display);font-size:17px}
+.goals li span{color:var(--muted);font-size:14.5px;line-height:1.45}
+@media (max-width:600px){.goals{grid-template-columns:1fr}}
+</style>
+<h2>Lo que se propuso</h2>
+<p class="sub">Estas son las cosas que Juan Cruz tiene que cumplir. Es la rutina que se repite todas las semanas hasta que rinda el examen de Administrativo, en febrero.</p>
+<ul class="goals">
+<li><b>Despertarse a las 6:30</b><span>Todos los días.</span></li>
+<li><b>Ir a la pasantía</b><span>De lunes a viernes, de 8 a 12.</span></li>
+<li><b>Estudiar Administrativo</b><span>4 bloques de 50 minutos por día, unas 3,3 horas, para rendir en febrero.</span></li>
+<li><b>Ir al gimnasio</b><span>De lunes a viernes, a la tarde.</span></li>
+<li><b>Proyecto video</b><span>Lunes, miércoles y viernes, de 19 a 22. Avanzar en un video documental sobre la Guerra de Malvinas en La Pampa.</span></li>
+<li><b>Leer una hora o más</b><span>Todos los días, con un libro de papel y sin celular.</span></li>
+<li><b>Dormirse a las 23:30</b><span>Todos los días. Es lo que sostiene todo lo demás.</span></li>
+<li><b>No mirar reels</b><span>Todos los días.</span></li>
+<li><b>Cumplir su palabra</b><span>Cada día elige un compromiso concreto y lo cumple.</span></li>
+</ul>
+</section>
+
+<section id="puntos">
+<style>
+.pts{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin-bottom:18px}
+.pt{display:grid;grid-template-columns:minmax(120px,190px) 1fr 38px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.pt:last-child{border-bottom:0}
+.pt .n{font-weight:600;font-size:15px;line-height:1.3}
+.pt .n small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.pt .bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.pt .bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.pt .p{text-align:right;font-weight:600}
+.rules{display:grid;gap:10px;margin-top:6px}
+.rule{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.rule .pill{justify-self:start}
+.rule p{font-size:15px}
+@media (max-width:520px){.rule{grid-template-columns:1fr;gap:6px}.pt{grid-template-columns:1fr 38px}.pt .bar{grid-column:1 / -1;order:3}}
+h3{font-size:18px;margin:26px 0 10px}
+.note{font-size:14.5px;color:var(--muted);margin-top:14px;max-width:62ch}
+</style>
+<h2>Cómo funcionan los puntos</h2>
+<p class="sub">Cada día vale hasta 100 puntos. Cuando una cosa no corresponde ese día, como la pasantía un sábado, no se descuenta: el puntaje se calcula sobre lo que sí se podía ganar.</p>
+<div class="pts">
+<div class="pt"><div class="n">Estudio<small>Proporcional a las horas del objetivo</small></div><div class="bar"><i style="width:100%"></i></div><div class="p num">30</div></div>
+<div class="pt"><div class="n">Dormir a las 23:30</div><div class="bar"><i style="width:50%"></i></div><div class="p num">15</div></div>
+<div class="pt"><div class="n">Gimnasio<small>Lunes a viernes</small></div><div class="bar"><i style="width:50%"></i></div><div class="p num">15</div></div>
+<div class="pt"><div class="n">Proyecto video<small>Lunes, miércoles y viernes</small></div><div class="bar"><i style="width:33%"></i></div><div class="p num">10</div></div>
+<div class="pt"><div class="n">Leer una hora o más</div><div class="bar"><i style="width:33%"></i></div><div class="p num">10</div></div>
+<div class="pt"><div class="n">Cumplir su palabra</div><div class="bar"><i style="width:17%"></i></div><div class="p num">5</div></div>
+<div class="pt"><div class="n">Despertarse a las 6:30</div><div class="bar"><i style="width:17%"></i></div><div class="p num">5</div></div>
+<div class="pt"><div class="n">No mirar reels</div><div class="bar"><i style="width:17%"></i></div><div class="p num">5</div></div>
+<div class="pt"><div class="n">Pasantía<small>Los días de trabajo</small></div><div class="bar"><i style="width:17%"></i></div><div class="p num">5</div></div>
+</div>
+
+<h3>Cómo queda cada día</h3>
+<div class="rules">
+<div class="rule"><span class="pill perfect">Perfecto</span><p>Hizo todo lo que correspondía ese día: el 100% de los puntos.</p></div>
+<div class="rule"><span class="pill ok">Cumplido</span><p>Llegó al 80% o más, y además durmió bien y estudió al menos 3 bloques (2,5 horas). Si falla una de esas dos cosas, el día no cuenta como cumplido aunque el resto salga perfecto.</p></div>
+<div class="rule"><span class="pill bad">No cumplido</span><p>Quedó por debajo del 80%, o no se dieron esas dos condiciones.</p></div>
+<div class="rule"><span class="pill">Sin cargar</span><p>Un día que pasó y no se registró vale 0. Así no se pueden esconder los días malos.</p></div>
+</div>
+
+<h3>Cómo queda cada semana</h3>
+<div class="rules">
+<div class="rule"><span class="pill perfect">Perfecta</span><p>El promedio de la semana es 100%: todos los días fueron perfectos.</p></div>
+<div class="rule"><span class="pill ok">Cumplida</span><p>El promedio de sus días llega al 80% o más.</p></div>
+<div class="rule"><span class="pill bad">No cumplida</span><p>El promedio queda por debajo del 80%.</p></div>
+<div class="rule"><span class="pill live">En curso</span><p>La semana todavía no terminó, así que el número puede cambiar.</p></div>
+</div>
+<p class="note">La racha cuenta cuántas semanas seguidas fueron cumplidas o perfectas. Se corta con la primera semana no cumplida.</p>
+</section>
+
+<section id="ahora">
+<style>
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.tile .k{font-size:13px;color:var(--muted)}
+.tile .v{font-family:var(--display);font-size:30px;font-weight:700;margin-top:2px;line-height:1.1}
+.tile .d{font-size:13px;color:var(--muted);margin-top:4px}
+.tile.main{grid-column:span 2}
+@media (max-width:640px){.tiles{grid-template-columns:1fr 1fr}.tile.main{grid-column:span 2}}
+.pill{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;color:#fff;background:var(--idle);white-space:nowrap}
+.pill.perfect{background:var(--perfect)}
+.pill.ok{background:var(--ok);color:#0d2418}
+.pill.bad{background:var(--bad)}
+.pill.live{background:var(--live);color:#2b1d00}
+.meter{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:999px;background:var(--idle);transition:width .5s ease}
+.meter i.perfect{background:var(--perfect)}
+.meter i.ok{background:var(--ok)}
+.meter i.bad{background:var(--bad)}
+.meter i.live{background:var(--live)}
+</style>
+<h2>Cómo va ahora</h2>
+<p class="sub" id="ahora-sub">Cargando los datos…</p>
+<div class="tiles">
+  <div class="tile main"><div class="k">Puntaje de la semana en curso</div><div class="v num" id="t-score">—</div><div class="d" id="t-score-d"></div></div>
+  <div class="tile"><div class="k">Racha</div><div class="v num" id="t-racha">—</div><div class="d">semanas cumplidas seguidas</div></div>
+  <div class="tile"><div class="k">Estudio esta semana</div><div class="v num" id="t-horas">—</div><div class="d">horas de Administrativo</div></div>
+</div>
+</section>
+
+<section id="dias">
+<style>
+.days{display:flex;flex-direction:column;gap:10px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.day.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.day .top{display:grid;grid-template-columns:96px 1fr auto;gap:12px;align-items:center}
+.day .nm{font-weight:600;line-height:1.2}
+.day .nm small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.day .pc{font-size:13px;color:var(--muted);text-align:right;min-width:40px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);display:inline-flex;gap:5px;align-items:center}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--idle)}
+.chip.y{color:var(--ink)}
+.chip.y::before{background:var(--perfect)}
+.chip.p{color:var(--ink)}
+.chip.p::before{background:var(--live)}
+.chip.n::before{background:var(--bad)}
+@media (max-width:520px){.day .top{grid-template-columns:78px 1fr}.day .pill{grid-column:1 / -1;justify-self:start}}
+</style>
+<h2>Semana en curso, día por día</h2>
+<p class="sub" id="dias-sub">Cada barra es el puntaje del día sobre 100.</p>
+<div class="days" id="days-list"></div>
+</section>
+
+<section id="semanas">
+<style>
+.weeks{display:flex;flex-direction:column;gap:10px}
+.week{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center}
+.week .t{font-weight:600}
+.week .t small{color:var(--muted);font-weight:400;margin-left:6px}
+.week .meter{grid-column:1 / -1}
+.week .st{display:flex;flex-wrap:wrap;gap:4px 16px;grid-column:1 / -1;font-size:13.5px;color:var(--muted)}
+.week .st b{color:var(--ink);font-weight:600}
+.more{margin-top:4px}
+.more summary{cursor:pointer;color:var(--accent);font-weight:600;padding:8px 0;font-size:15px}
+.more summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.more .weeks{margin-top:10px}
+</style>
+<h2>Semana por semana</h2>
+<p class="sub">Una semana es el promedio de sus días. Cumplida desde el 80%, perfecta si todos los días fueron perfectos.</p>
+<div class="weeks" id="weeks-list"></div>
+</section>
+
+</main>
+
+<footer class="wrap">
+<style>
+footer{padding:48px 20px 56px;color:var(--muted);font-size:14px}
+footer p + p{margin-top:6px}
+</style>
+<p id="actualizado">Última actualización: —</p>
+<p>Los datos los carga Juan Cruz a mano cada noche. La página se actualiza sola a lo largo del día.</p>
+</footer>
+
+<script>
+(function(){
+  var TZ='America/Argentina/Salta';
+  var MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  var MESES_L=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var $=function(id){return document.getElementById(id)};
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduce)document.documentElement.classList.add('js-anim');
+  var first=true;
+  var SEL='.steps li,section h2,.sub,.goals li,.pts,.rule,section h3,.note,.tile,.day,.week,.more';
+  var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.1}):null;
+  function prep(){
+    Array.prototype.forEach.call(document.querySelectorAll(SEL),function(n){
+      if(n.dataset.r)return;n.dataset.r='1';n.classList.add('rv');
+      if(!first||!io){n.classList.add('in');return}
+      var idx=Array.prototype.indexOf.call(n.parentNode.children,n);
+      n.style.transitionDelay=Math.min(idx,6)*70+'ms';io.observe(n);
+    });
+  }
+  function countUp(id){
+    var node=$(id);if(!node||reduce||!first)return;
+    var m=node.textContent.match(/^(\d+(?:,\d+)?)(.*)$/);if(!m)return;
+    var dec=m[1].indexOf(',')>-1?1:0,target=parseFloat(m[1].replace(',','.')),suf=m[2],t0=null;
+    function step(t){if(t0===null)t0=t;var p=Math.min(1,(t-t0)/900),e=1-Math.pow(1-p,3),v=target*e;
+      node.textContent=(dec?v.toFixed(1).replace('.',','):Math.round(v))+suf;if(p<1)requestAnimationFrame(step)}
+    requestAnimationFrame(step);
+  }
+
+  (function(){
+    var h1=document.querySelector('.hero h1');if(!h1||reduce)return;
+    var txt=h1.textContent.trim();h1.setAttribute('aria-label',txt);h1.textContent='';
+    var arr=txt.split(/\s+/);arr.forEach(function(w,i){var sp=document.createElement('span');sp.className='w'+(i>=Math.max(1,arr.length-2)?' g':'');sp.style.setProperty('--i',i);sp.setAttribute('aria-hidden','true');sp.textContent=w;h1.appendChild(sp);h1.appendChild(document.createTextNode(' '))});
+    var top=$('hero-top'),ticking=false;
+    function onScroll(){
+      var y=window.scrollY||0,p=Math.min(1,y/(window.innerHeight*0.7));
+      top.style.opacity=String(1-p);
+      top.style.transform='translateY('+(-p*48)+'px) scale('+(1-p*0.05)+')';
+      document.body.style.setProperty('--sy',Math.min(y*0.12,160)+'px');
+      ticking=false;
+    }
+    window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+    onScroll();
+  })();
+  function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date())}
+  function parts(iso){var p=iso.split('-');return {y:+p[0],m:+p[1],d:+p[2]}}
+  function short(iso){var p=parts(iso);return p.d+' '+MESES[p.m-1]}
+  function long(iso){var p=parts(iso);return p.d+' de '+MESES_L[p.m-1]}
+  function pct(x){return Math.round(x*100)+'%'}
+  function h(x){return (Math.round(x*10)/10).toString().replace('.',',')}
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+  function dayState(d,t){
+    if(d.estado==='PERFECTO')return {cls:'perfect',label:'Perfecto'};
+    if(d.estado==='CUMPLIDO')return {cls:'ok',label:'Cumplido'};
+    if(d.estado==='NO CUMPLIDO')return {cls:'bad',label:'No cumplido'};
+    if(d.date<t)return {cls:'bad',label:'Sin cargar'};
+    if(d.date===t)return {cls:'live',label:'Hoy'};
+    return {cls:'',label:'Por venir'};
+  }
+  function weekState(w){
+    var m={'PERFECTA':['perfect','Perfecta'],'CUMPLIDA':['ok','Cumplida'],'NO CUMPLIDA':['bad','No cumplida'],'EN CURSO':['live','En curso']}[w.estado];
+    return m?{cls:m[0],label:m[1]}:{cls:'',label:'Por venir'};
+  }
+
+  function chip(label,kind){return el('span','chip '+kind,label)}
+  function chipsFor(d){
+    var out=[],yn=function(v,label){if(v==='-'||v==='')return;out.push(chip(label,v==='SI'?'y':'n'))};
+    if(d.objetivo>0&&d.horas!=null){
+      var k=d.horas>=d.objetivo?'y':(d.horas>0?'p':'n');
+      out.push(chip('Estudio '+h(d.horas)+' de '+h(d.objetivo)+' h',k));
+    }
+    yn(d.dormi,'Durmió a las 23:30');
+    yn(d.desperto,'Despertó a las 6:30');
+    yn(d.gym,'Gimnasio');
+    yn(d.proyecto,'Proyecto video');
+    yn(d.pasantia,'Pasantía');
+    yn(d.reels,'Sin reels');
+    if(d.lectura!=null)out.push(chip('Lectura '+Math.round(d.lectura)+' min',d.lectura>=60?'y':(d.lectura>0?'p':'n')));
+    return out;
+  }
+
+  function renderDays(days,t){
+    var box=$('days-list');box.textContent='';
+    days.forEach(function(d){
+      var s=dayState(d,t),row=el('div','day'+(d.date===t?' today':''));
+      var top=el('div','top');
+      var nm=el('div','nm',d.dow);nm.appendChild(el('small',null,short(d.date)));
+      var meter=el('div','meter'),bar=el('i',s.cls);bar.style.width=(d.pct!=null?Math.round(d.pct*100):0)+'%';meter.appendChild(bar);
+      top.appendChild(nm);top.appendChild(meter);
+      var right=el('div');right.style.display='flex';right.style.gap='10px';right.style.alignItems='center';
+      if(d.pct!=null){var pc=el('span','pc num',pct(d.pct));right.appendChild(pc)}
+      right.appendChild(el('span','pill '+s.cls,s.label));
+      top.appendChild(right);row.appendChild(top);
+      if(d.estado){var c=el('div','chips');chipsFor(d).forEach(function(x){c.appendChild(x)});row.appendChild(c)}
+      box.appendChild(row);
+    });
+  }
+
+  function weekRow(w){
+    var s=weekState(w),row=el('div','week');
+    var t=el('div','t','Semana '+w.n);t.appendChild(el('small',null,short(w.from)+' al '+short(w.to)));
+    row.appendChild(t);row.appendChild(el('span','pill '+s.cls,s.label));
+    var m=el('div','meter'),b=el('i',s.cls);b.style.width=(w.score!=null?Math.round(w.score*100):0)+'%';m.appendChild(b);row.appendChild(m);
+    var st=el('div','st'),add=function(a,b2){var sp=el('span');sp.appendChild(el('b',null,a));sp.appendChild(document.createTextNode(' '+b2));st.appendChild(sp)};
+    add(w.score!=null?pct(w.score):'—','puntaje');
+    add(String(w.cumplidos),w.cumplidos===1?'día cumplido':'días cumplidos');
+    add(h(w.horas)+' h','de estudio');
+    if(w.sinCargar>0)add(String(w.sinCargar),(w.sinCargar===1?'día sin cargar':'días sin cargar'));
+    row.appendChild(st);return row;
+  }
+  function renderWeeks(weeks,ref){
+    var box=$('weeks-list');box.textContent='';
+    var now=weeks.filter(function(w){return w.from<=ref||w.estado}),next=weeks.filter(function(w){return w.from>ref&&!w.estado});
+    now.forEach(function(w){box.appendChild(weekRow(w))});
+    if(next.length){
+      var det=el('details','more'),sum=el('summary',null,'Ver las '+next.length+' semanas que vienen');
+      det.appendChild(sum);var inner=el('div','weeks');next.forEach(function(w){inner.appendChild(weekRow(w))});det.appendChild(inner);box.appendChild(det);
+    }
+  }
+
+  function render(data){
+    var t=today(),start=data.start;
+    var weeks=data.weeks.filter(function(w){return w.to>=start});
+    var ref=t<start?start:t;
+    var cur=weeks.filter(function(w){return w.from<=ref&&ref<=w.to})[0]||weeks[0];
+    var days=data.days.filter(function(d){return cur&&d.date>=cur.from&&d.date<=cur.to});
+
+    if(t<start){$('ahora-sub').textContent='El proyecto arranca el '+long(start)+'. Hasta entonces no hay datos.'}
+    else{$('ahora-sub').textContent='Semana '+cur.n+', del '+long(cur.from)+' al '+long(cur.to)+'.'}
+
+    $('t-score').textContent=cur&&cur.score!=null?pct(cur.score):'—';
+    $('t-score-d').textContent=cur?(weekState(cur).label+(cur.sinCargar>0?' · '+cur.sinCargar+(cur.sinCargar===1?' día sin cargar':' días sin cargar'):'')):'';
+    var r=0;weeks.forEach(function(w){if(w.estado==='CUMPLIDA'||w.estado==='PERFECTA')r=w.racha;else if(w.estado==='NO CUMPLIDA')r=0});
+    $('t-racha').textContent=String(r);
+    $('t-horas').textContent=cur?h(cur.horas):'—';
+
+    $('dias-sub').textContent=cur?'Semana '+cur.n+'. Cada barra es el puntaje del día sobre 100.':'';
+    renderDays(days,t);
+    renderWeeks(weeks,ref);
+
+    prep();countUp('t-score');countUp('t-racha');countUp('t-horas');first=false;
+    if(data.updated){
+      var u=new Date(data.updated);
+      var f=new Intl.DateTimeFormat('es-AR',{timeZone:TZ,day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(u);
+      $('actualizado').textContent='Última actualización: '+f+' (hora de Argentina)';
+    }
+  }
+
+  function load(){
+    fetch('data.json?'+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(render).catch(function(){
+      $('ahora-sub').textContent='No se pudieron cargar los datos. Probá de nuevo en unos minutos.';
+    });
+  }
+  prep();
+  load();
+  setInterval(load,10*60*1000);
+})();
+</script>
+</body>
+</html>
