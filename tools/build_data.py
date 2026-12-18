@@ -1,5 +1,6 @@
 import json, sys, datetime
 START = datetime.date(2026, 12, 18)
+FULL = datetime.date(2026, 12, 28)
 
 def num(s):
     s = (s or "").strip().replace("%", "").replace(",", ".")
@@ -46,7 +47,7 @@ def build(resumen_path, checklist_path, out_path):
             "pct": None if (g is None or not p) else g / p, "estado": cell(r, 21),
         })
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3)))
-    data = {"updated": now.isoformat(timespec="minutes"), "start": START.isoformat(), "weeks": weeks, "days": days}
+    data = {"updated": now.isoformat(timespec="minutes"), "start": START.isoformat(), "full": FULL.isoformat(), "weeks": weeks, "days": days}
     json.dump(data, open(out_path, "w"), ensure_ascii=False, separators=(",", ":"))
     return data
 

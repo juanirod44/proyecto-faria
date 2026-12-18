@@ -130,7 +130,7 @@ body::before{background:radial-gradient(circle at 15% 8%,color-mix(in srgb,var(-
 @media (max-width:600px){.goals{grid-template-columns:1fr}}
 </style>
 <h2>Lo que se propuso</h2>
-<p class="sub">Estas son las cosas que Juan Cruz tiene que cumplir. Es la rutina que se repite todas las semanas hasta que rinda el examen de Administrativo, en febrero.</p>
+<p class="sub">Estas son las cosas que Juan Cruz tiene que cumplir desde el 28 de diciembre, y se repiten todas las semanas hasta que rinda el examen de Administrativo, en febrero. Del 18 al 27 de diciembre hay una introducción: solo dormir a las 23:30, despertarse a las 6:30 y trabajar.</p>
 <ul class="goals">
 <li><b>Despertarse a las 6:30</b><span>Todos los días.</span></li>
 <li><b>Ir a la pasantía</b><span>De lunes a viernes, de 8 a 12.</span></li>
@@ -221,6 +221,7 @@ h3{font-size:18px;margin:26px 0 10px}
 <div class="rule"><span class="pill perfect">Perfecta</span><p>El promedio de la semana es 100%: todos los días fueron perfectos.</p></div>
 <div class="rule"><span class="pill ok">Cumplida</span><p>El promedio de sus días llega al 80% o más.</p></div>
 <div class="rule"><span class="pill bad">No cumplida</span><p>El promedio queda por debajo del 80%.</p></div>
+<div class="rule"><span class="pill intro">Introducción</span><p>Del 18 al 27 de diciembre. Esas semanas muestran su puntaje, pero no tienen estado de cumplida o no cumplida y no cuentan para la racha.</p></div>
 <div class="rule"><span class="pill live">En curso</span><p>La semana todavía no terminó, así que el número puede cambiar.</p></div>
 </div>
 <p class="note">La racha de días cuenta cuántos días seguidos fueron cumplidos o perfectos. Se corta con un día no cumplido o sin cargar. El día de hoy no la corta hasta que termina. La racha de semanas funciona igual, con semanas cumplidas o perfectas.</p>
@@ -241,15 +242,20 @@ h3{font-size:18px;margin:26px 0 10px}
 .pill.ok{background:var(--ok);color:#0d2418}
 .pill.bad{background:var(--bad)}
 .pill.live{background:var(--live);color:#2b1d00}
+.pill.intro{background:var(--accent2);color:#fff}
 .meter{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
 .meter i{display:block;height:100%;border-radius:999px;background:var(--idle);transition:width .5s ease}
 .meter i.perfect{background:var(--perfect)}
 .meter i.ok{background:var(--ok)}
 .meter i.bad{background:var(--bad)}
 .meter i.live{background:var(--live)}
+.meter i.intro{background:var(--accent2)}
+.introbox{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.5}
+.introbox b{font-family:var(--display);display:block;font-size:17px;margin-bottom:2px}
 </style>
 <h2>Cómo va ahora</h2>
 <p class="sub" id="ahora-sub">Cargando los datos…</p>
+<div class="introbox" id="intro-note" hidden><b>Introducción</b>Del 18 al 27 de diciembre solo se cumple dormir a las 23:30, despertarse a las 6:30 y trabajar. Todavía no hay racha. La rutina completa arranca el 28 de diciembre.</div>
 <div class="tiles">
   <div class="tile main"><div class="k">Puntaje de la semana en curso</div><div class="v num" id="t-score">—</div><div class="d" id="t-score-d"></div></div>
   <div class="tile"><div class="k">Racha de días</div><div class="v num" id="t-streak">—</div><div class="d" id="t-streak-d">días seguidos cumplidos</div></div>
@@ -343,6 +349,7 @@ footer p + p{margin-top:6px}
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!reduce)document.documentElement.classList.add('js-anim');
   var first=true;
+  var FULL='2026-12-28';
   var SEL='.a,.steps li,section h2,.sub,.goals li,.pts,.rule,section h3,.note,.tile,.day,.week,.more';
   var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.1}):null;
   function prep(){
@@ -449,12 +456,13 @@ footer p + p{margin-top:6px}
         cur=0,best=0,ps=0,bestPerf=0,perfectos=0,cumplidos=0,tot=0,closed=[];
     days.forEach(function(d){
       if(d.date>t)return;
+      if(d.horas)tot+=d.horas;
+      if(d.date<FULL)return;
       if(d.date===t&&!d.estado)return;
       var ok=d.estado==='CUMPLIDO'||d.estado==='PERFECTO',perf=d.estado==='PERFECTO';
       if(ok){cur++;cumplidos++;if(cur>best)best=cur}else cur=0;
       if(perf){perfectos++;ps++;if(ps>bestPerf)bestPerf=ps}else ps=0;
       closed.push(ok);
-      if(d.horas)tot+=d.horas;
     });
     var last=closed.slice(-30),lok=last.filter(Boolean).length;
     var semCump=0,semPerf=0;
@@ -484,6 +492,11 @@ footer p + p{margin-top:6px}
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 
   function dayState(d,t){
+    if(d.date<FULL){
+      if(d.estado)return {cls:'intro',label:'Introducción'};
+      if(d.date<t)return {cls:'',label:'Sin cargar'};
+      return d.date===t?{cls:'live',label:'Hoy'}:{cls:'',label:'Por venir'};
+    }
     if(d.estado==='PERFECTO')return {cls:'perfect',label:'Perfecto'};
     if(d.estado==='CUMPLIDO')return {cls:'ok',label:'Cumplido'};
     if(d.estado==='NO CUMPLIDO')return {cls:'bad',label:'No cumplido'};
@@ -492,7 +505,7 @@ footer p + p{margin-top:6px}
     return {cls:'',label:'Por venir'};
   }
   function weekState(w){
-    var m={'PERFECTA':['perfect','Perfecta'],'CUMPLIDA':['ok','Cumplida'],'NO CUMPLIDA':['bad','No cumplida'],'EN CURSO':['live','En curso']}[w.estado];
+    var m={'PERFECTA':['perfect','Perfecta'],'CUMPLIDA':['ok','Cumplida'],'NO CUMPLIDA':['bad','No cumplida'],'EN CURSO':['live','En curso'],'INTRODUCCIÓN':['intro','Introducción']}[w.estado];
     return m?{cls:m[0],label:m[1]}:{cls:'',label:'Por venir'};
   }
 
@@ -509,7 +522,7 @@ footer p + p{margin-top:6px}
     yn(d.proyecto,'Proyecto video');
     yn(d.pasantia,'Pasantía');
     yn(d.reels,'Sin reels');
-    if(d.lectura!=null)out.push(chip('Lectura '+Math.round(d.lectura)+' min',d.lectura>=60?'y':(d.lectura>0?'p':'n')));
+    if(d.lectura!=null&&d.date>=FULL)out.push(chip('Lectura '+Math.round(d.lectura)+' min',d.lectura>=60?'y':(d.lectura>0?'p':'n')));
     return out;
   }
 
@@ -553,7 +566,7 @@ footer p + p{margin-top:6px}
   }
 
   function render(data){
-    var t=today(),start=data.start;
+    var t=today(),start=data.start;FULL=data.full||FULL;
     var weeks=data.weeks.filter(function(w){return w.to>=start});
     var ref=t<start?start:t;
     var cur=weeks.filter(function(w){return w.from<=ref&&ref<=w.to})[0]||weeks[0];
@@ -574,7 +587,8 @@ footer p + p{margin-top:6px}
 
     var st=stats(data,t);
     $('t-streak').textContent=String(st.cur);
-    $('t-streak-d').textContent=st.cur===0?(st.best>0?'mejor racha: '+st.best:'arranca con un día cumplido'):(st.cur===st.best?'es tu mejor racha':'mejor racha: '+st.best);
+    $('t-streak-d').textContent=t<FULL?'la racha arranca el '+long(FULL):(st.cur===0?(st.best>0?'mejor racha: '+st.best:'arranca con un día cumplido'):(st.cur===st.best?'es tu mejor racha':'mejor racha: '+st.best));
+    $('intro-note').hidden=!(t<FULL);
     $('t-perf').textContent=String(st.perfectos);
     $('t-perf-d').textContent=st.perfectos>0?'mejor cadena: '+st.bestPerf:'todavía ninguno';
     $('t-30').textContent=st.l30>0?pct(st.l30ok/st.l30):'—';
