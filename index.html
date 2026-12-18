@@ -144,6 +144,33 @@ body::before{background:radial-gradient(circle at 15% 8%,color-mix(in srgb,var(-
 </ul>
 </section>
 
+<section id="plan">
+<style>
+.dtabs{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px}
+.dtab{font:inherit;font-weight:600;font-size:14px;padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.dtab[aria-selected="true"]{background:var(--grad);color:#fff;border-color:transparent}
+.dtab:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.tl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 16px}
+.tr{display:grid;grid-template-columns:104px 14px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start;animation:fadeup .45s ease both}
+.tr:last-child{border-bottom:0}
+.tr .h{font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted);padding-top:1px}
+.tr .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--idle)}
+.tr .t{font-weight:600;line-height:1.3}
+.tr .t small{display:block;font-weight:400;color:var(--muted);font-size:13.5px;margin-top:2px}
+.k-study .dot{background:var(--accent)}.k-gym .dot{background:var(--perfect)}.k-project .dot{background:var(--accent2)}
+.k-read .dot{background:var(--live)}.k-sleep .dot{background:var(--accent2);opacity:.55}.k-free .dot{background:var(--ok)}
+.k-work .dot{background:var(--muted)}
+.min{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px}
+.min b{font-family:var(--display);font-size:17px;display:block;margin-bottom:4px}
+@media (max-width:520px){.tr{grid-template-columns:86px 12px 1fr;gap:10px}.tr .h{font-size:13px}}
+</style>
+<h2>Mi planificación semanal</h2>
+<p class="sub">Así se ordena cada día desde el 28 de diciembre hasta el día del examen de Administrativo, en febrero. Elegí un día para verlo.</p>
+<div class="dtabs" id="dtabs" role="tablist" aria-label="Día de la semana"></div>
+<div class="tl" id="tl" role="tabpanel" aria-live="polite"></div>
+<div class="min"><b>El día mínimo</b>Si el día se complica, lo mínimo que se cumple es: 3 bloques de Administrativo, 1 hora de video o de lectura, y el gimnasio. Lo primero que se recorta es el video, después la lectura. Nunca se tocan el Administrativo, el gimnasio ni el sueño.</div>
+</section>
+
 <section id="puntos">
 <style>
 .pts{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin-bottom:18px}
@@ -320,6 +347,60 @@ footer p + p{margin-top:6px}
     }
     window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
     onScroll();
+  })();
+  var DIAS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+  var DIAS_L=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+  function planDe(i){
+    var r=[['6:30','Despertarse','','sleep']];
+    if(i<=4){
+      r.push(['7:30','Caminata','Con audio para arrancar el día','free'],
+        ['8:00 a 12:00','Pasantía','','work'],
+        ['12:00 a 13:00','Cocinar y almorzar','Se cocina doble para tener también la cena','free'],
+        ['13:00 a 14:50','Administrativo, bloques 1 y 2','Dos bloques de 50 minutos','study'],
+        ['15:00 a 16:30','Gimnasio','','gym'],
+        ['16:30 a 17:00','Ducha','','free'],
+        ['17:00 a 18:50','Administrativo, bloques 3 y 4','Otros dos bloques de 50 minutos','study']);
+      if(i===0||i===2||i===4){
+        r.push(['19:00 a 22:00','Proyecto video','Corte fijo a las 22:00','project'],
+          ['22:00 a 23:00','Cena y lectura','Se lee mientras se come','read']);
+      }else{
+        r.push(['19:00 a 21:00','Lectura','Sin celular','read'],
+          ['21:00 a 23:00','Película','Mientras se cena. Si se hace tarde, se termina al día siguiente','free']);
+      }
+    }else if(i===5){
+      r.push(['9:00','Supermercado','','free'],
+        ['10:30 a 13:30','Limpieza','Con tope a las 16:00','free'],
+        ['Después','Tarde libre','','free']);
+    }else{
+      r.push(['Todo el día','Día libre','Con una actividad elegida de antemano','free'],
+        ['20:00','Revisión de la semana','Se mira qué se cumplió y qué viene','project']);
+    }
+    r.push(['23:00 a 23:30','Cierre del día','Se registra todo en la planilla','sleep'],['23:30','A dormir','','sleep']);
+    return r;
+  }
+  function weekdayIndex(){
+    var n=new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short'}).format(new Date());
+    return ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(n);
+  }
+  function showDay(i){
+    var tabs=$('dtabs').children;
+    Array.prototype.forEach.call(tabs,function(b,j){b.setAttribute('aria-selected',j===i?'true':'false')});
+    var box=$('tl');box.textContent='';
+    box.setAttribute('aria-label',DIAS_L[i]);
+    planDe(i).forEach(function(x,n){
+      var row=el('div','tr k-'+x[3]);row.style.animationDelay=(n*35)+'ms';
+      row.appendChild(el('div','h',x[0]));row.appendChild(el('div','dot'));
+      var t=el('div','t',x[1]);if(x[2])t.appendChild(el('small',null,x[2]));
+      row.appendChild(t);box.appendChild(row);
+    });
+  }
+  (function(){
+    var tabs=$('dtabs');
+    DIAS.forEach(function(d,i){
+      var b=el('button','dtab',d);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-label',DIAS_L[i]);
+      b.addEventListener('click',function(){showDay(i)});tabs.appendChild(b);
+    });
+    showDay(Math.max(0,weekdayIndex()));
   })();
   function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date())}
   function parts(iso){var p=iso.split('-');return {y:+p[0],m:+p[1],d:+p[2]}}
