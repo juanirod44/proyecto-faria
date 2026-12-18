@@ -121,6 +121,13 @@ body::before{background:radial-gradient(circle at 15% 8%,color-mix(in srgb,var(-
 
 <main class="wrap">
 
+<section id="hoy">
+<h2>Hoy</h2>
+<p class="sub">Lo que le toca a Juan Cruz en este momento, con sus horarios.</p>
+<div class="hoybox" id="hoybox" aria-live="polite"></div>
+<button type="button" class="calbtn" id="hoycal">Ver otros días en el calendario</button>
+</section>
+
 <section id="propuesto">
 <style>
 .goals{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0;margin:0;list-style:none}
@@ -163,6 +170,10 @@ body::before{background:radial-gradient(circle at 15% 8%,color-mix(in srgb,var(-
 .min{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px}
 
 .prefull{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--live) 16%,transparent);color:var(--ink);font-size:14.5px}
+.hoybox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.hoybox h3{font-size:22px;margin:0 0 6px}
+.hoybox .aviso{margin:10px 0 12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--live) 16%,transparent);font-size:14.5px}
+.hoybox .tl{border:0;padding:0;background:transparent}
 .calbtn{width:100%;margin-top:14px;padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left}
 .calbtn::after{content:"+";color:var(--accent);font-size:24px;line-height:1;transition:transform .25s}
 .calbtn[aria-expanded="true"]::after{transform:rotate(45deg)}
@@ -557,18 +568,27 @@ footer p + p{margin-top:6px}
     if(!x||!x.estado)return null;
     return x.estado==='PERFECTO'?'dp':(x.estado==='CUMPLIDO'?'dk':'db');
   }
-  function calDetalle(iso){
-    var box=$('caldet');box.textContent='';
+  function avisoHoy(iso,kind){
+    if(iso>=FULL)return '';
+    if(kind==='trip')return 'Del 23 al 27 de diciembre está de viaje. El 28 vuelve y empieza otra vez la rutina completa.';
+    if(iso==='2026-12-23')return 'Último día de los plazos. Después viaja a otra provincia, y el 28 vuelve y empieza la rutina completa.';
+    return 'Todavía no corre la rutina completa. Hasta el 23 rigen los plazos: solo se cumple dormir a las 23:30, despertarse a las 6:30 y trabajar. Del 23 al 27 está de viaje, y el 28 empieza todo.';
+  }
+  function calDetalle(iso,boxId,hoy){
+    var box=$(boxId||'caldet');box.textContent='';
     var p=planParaFecha(iso),pr=parts(iso),i=dowOf(iso);
-    box.appendChild(el('h3',null,DIAS_L[i]+' '+pr.d+' de '+MESES_L[pr.m-1]));
+    box.appendChild(el('h3',null,(hoy?'Hoy, ':'')+DIAS_L[i]+' '+pr.d+' de '+MESES_L[pr.m-1]));
+    var av=hoy?avisoHoy(iso,p.kind):'';
     if(p.kind==='trip'){
       var v=el('div','vac');v.appendChild(el('b',null,'Juan Cruz de vacaciones'));
-      v.appendChild(el('span',null,'Está de viaje en otra provincia, por eso no tiene horarios.'));box.appendChild(v);return;
+      v.appendChild(el('span',null,'Está de viaje en otra provincia, por eso no tiene horarios.'));box.appendChild(v);
+      if(av)box.appendChild(el('p','aviso',av));return;
     }
     if(p.kind==='out'){box.appendChild(el('p','note2','El calendario llega hasta el 28 de febrero.'));return}
     var tag=p.kind==='intro'?['intro','Plazos']:['perfect','Rutina completa'];
     box.appendChild(el('span','pill tg '+tag[0],tag[1]));
-    if(p.note)box.appendChild(el('p','note2',p.note));
+    if(av)box.appendChild(el('p','aviso',av));
+    else if(p.note)box.appendChild(el('p','note2',p.note));
     var tl=el('div','tl');
     p.rows.forEach(function(x,n){
       var row=el('div','tr k-'+x[3]);row.style.animationDelay=(n*30)+'ms';
@@ -606,6 +626,13 @@ footer p + p{margin-top:6px}
     var p=parts(calSel);calY=p.y;calM=p.m;
     calGrid();calDetalle(calSel);
   }
+  (function(){
+    $('hoycal').addEventListener('click',function(){
+      var panel=$('calpanel');
+      if(panel.hidden)$('calbtn').click();
+      $('plan').scrollIntoView({behavior:reduce?'auto':'smooth'});
+    });
+  })();
   (function(){
     var btn=$('calbtn'),panel=$('calpanel');
     btn.addEventListener('click',function(){
@@ -734,6 +761,7 @@ footer p + p{margin-top:6px}
     $('t-total').textContent=h(st.tot);
     renderLogros(st);
     if(calBuilt){calGrid()}
+    var th=t<CAL_START?CAL_START:t;calDetalle(th>CAL_END?CAL_END:th,'hoybox',true);
     var pf=$('prefull');
     if(t<FULL){pf.hidden=false;pf.textContent='Estos horarios empiezan el 28 de diciembre. Hasta entonces rigen los plazos: para ver qué toca cada día, abrí el calendario de abajo.'}else{pf.hidden=true}
     prep();countUp('t-score');countUp('t-streak');countUp('t-racha');countUp('t-perf');countUp('t-30');countUp('t-horas');countUp('t-total');first=false;
