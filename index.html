@@ -130,7 +130,7 @@ body::before{background:radial-gradient(circle at 15% 8%,color-mix(in srgb,var(-
 @media (max-width:600px){.goals{grid-template-columns:1fr}}
 </style>
 <h2>Lo que se propuso</h2>
-<p class="sub">Estas son las cosas que Juan Cruz tiene que cumplir desde el 28 de diciembre, y se repiten todas las semanas hasta que rinda el examen de Administrativo, en febrero. Del 18 al 27 de diciembre hay una introducción: solo dormir a las 23:30, despertarse a las 6:30 y trabajar.</p>
+<p class="sub">Estas son las cosas que Juan Cruz tiene que cumplir desde el 28 de diciembre, y se repiten todas las semanas hasta que rinda el examen de Administrativo, en febrero. Del 18 al 23 de diciembre hay una introducción: solo dormir a las 23:30, despertarse a las 6:30 y trabajar. Del 23 al 27 Juan Cruz está de viaje.</p>
 <ul class="goals">
 <li><b>Despertarse a las 6:30</b><span>Todos los días.</span></li>
 <li><b>Ir a la pasantía</b><span>De lunes a viernes, de 8 a 12.</span></li>
@@ -161,6 +161,39 @@ body::before{background:radial-gradient(circle at 15% 8%,color-mix(in srgb,var(-
 .k-read .dot{background:var(--live)}.k-sleep .dot{background:var(--accent2);opacity:.55}.k-free .dot{background:var(--ok)}
 .k-work .dot{background:var(--muted)}
 .min{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px}
+
+.calbtn{width:100%;margin-top:14px;padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left}
+.calbtn::after{content:"+";color:var(--accent);font-size:24px;line-height:1;transition:transform .25s}
+.calbtn[aria-expanded="true"]::after{transform:rotate(45deg)}
+.calbtn:focus-visible,.calnav button:focus-visible,.cd:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.calpanel{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.calpanel:not([hidden]){animation:fadeup .35s ease both}
+.calnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-family:var(--display);font-weight:700;font-size:18px}
+.calnav button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.calnav button:disabled{opacity:.35;cursor:default}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.calgrid .wd{font-size:12px;color:var(--muted);text-align:center;padding:4px 0}
+.cd{aspect-ratio:1;min-width:0;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;position:relative;display:grid;place-items:center;padding:0}
+.cd[disabled]{color:var(--muted);cursor:default;opacity:.35}
+.cd.trip{background:color-mix(in srgb,var(--accent2) 22%,transparent)}
+.cd.intro{background:color-mix(in srgb,var(--live) 20%,transparent)}
+.cd.today{border-color:var(--accent);font-weight:700}
+.cd.sel{background:var(--grad);color:#fff;border-color:transparent}
+.cd i{position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--idle)}
+.cd i.dp{background:var(--perfect)}.cd i.dk{background:var(--ok)}.cd i.db{background:var(--bad)}
+.cd.sel i{box-shadow:0 0 0 1.5px #fff}
+.callegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.callegend span{display:inline-flex;align-items:center;gap:6px}
+.lg{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid var(--line)}
+.lg.trip{background:color-mix(in srgb,var(--accent2) 22%,transparent)}.lg.intro{background:color-mix(in srgb,var(--live) 20%,transparent)}
+.caldet{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.caldet h3{font-size:20px;margin:0 0 4px}
+.caldet .tg{display:inline-block;margin:4px 0 8px}
+.caldet .tl{border:0;padding:0;background:transparent}
+.caldet .note2{font-size:14px;color:var(--muted);margin-bottom:6px}
+.vac{text-align:center;padding:28px 6px 18px}
+.vac b{display:block;font-family:var(--display);font-size:clamp(32px,9vw,52px);line-height:1.05;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vac span{display:block;margin-top:12px;color:var(--muted);font-size:16px}
 .min summary{cursor:pointer;font-family:var(--display);font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .min summary::-webkit-details-marker{display:none}
 .min summary::after{content:"+";font-size:24px;line-height:1;color:var(--accent);transition:transform .25s}
@@ -173,6 +206,13 @@ body::before{background:radial-gradient(circle at 15% 8%,color-mix(in srgb,var(-
 <p class="sub">Así se ordena cada día desde el 28 de diciembre hasta el día del examen de Administrativo, en febrero. Elegí un día para verlo.</p>
 <div class="dtabs" id="dtabs" role="tablist" aria-label="Día de la semana"></div>
 <div class="tl" id="tl" role="tabpanel" aria-live="polite"></div>
+<button type="button" class="calbtn" id="calbtn" aria-expanded="false" aria-controls="calpanel">Ver el calendario de diciembre a febrero</button>
+<div class="calpanel" id="calpanel" hidden>
+<div class="calnav"><button type="button" id="calprev" aria-label="Mes anterior">&#8249;</button><div id="calmonth"></div><button type="button" id="calnext" aria-label="Mes siguiente">&#8250;</button></div>
+<div class="calgrid" id="calgrid"></div>
+<div class="callegend"><span><i class="lg trip"></i>De vacaciones</span><span><i class="lg intro"></i>Introducción</span><span><i class="lg full"></i>Rutina completa</span></div>
+<div class="caldet" id="caldet" aria-live="polite"></div>
+</div>
 <details class="min"><summary>¿Qué pasa en caso de que el día se complique?</summary><p>Lo mínimo que se cumple es: 3 bloques de Administrativo, 1 hora de video o de lectura, y el gimnasio. Lo primero que se recorta es el video, después la lectura. Nunca se tocan el Administrativo, el gimnasio ni el sueño.</p></details>
 </section>
 
@@ -221,7 +261,7 @@ h3{font-size:18px;margin:26px 0 10px}
 <div class="rule"><span class="pill perfect">Perfecta</span><p>El promedio de la semana es 100%: todos los días fueron perfectos.</p></div>
 <div class="rule"><span class="pill ok">Cumplida</span><p>El promedio de sus días llega al 80% o más.</p></div>
 <div class="rule"><span class="pill bad">No cumplida</span><p>El promedio queda por debajo del 80%.</p></div>
-<div class="rule"><span class="pill intro">Introducción</span><p>Del 18 al 27 de diciembre. Esas semanas muestran su puntaje, pero no tienen estado de cumplida o no cumplida y no cuentan para la racha.</p></div>
+<div class="rule"><span class="pill intro">Introducción</span><p>Del 18 al 27 de diciembre, entre la introducción y el viaje. Esas semanas no tienen estado de cumplida o no cumplida y no cuentan para la racha.</p></div>
 <div class="rule"><span class="pill live">En curso</span><p>La semana todavía no terminó, así que el número puede cambiar.</p></div>
 </div>
 <p class="note">La racha de días cuenta cuántos días seguidos fueron cumplidos o perfectos. Se corta con un día no cumplido o sin cargar. El día de hoy no la corta hasta que termina. La racha de semanas funciona igual, con semanas cumplidas o perfectas.</p>
@@ -251,11 +291,16 @@ h3{font-size:18px;margin:26px 0 10px}
 .meter i.live{background:var(--live)}
 .meter i.intro{background:var(--accent2)}
 .introbox{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.5}
-.introbox b{font-family:var(--display);display:block;font-size:17px;margin-bottom:2px}
+.introbox summary{cursor:pointer;font-family:var(--display);font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.introbox summary::-webkit-details-marker{display:none}
+.introbox summary::after{content:"+";font-size:24px;line-height:1;color:var(--accent2);transition:transform .25s}
+.introbox[open] summary::after{transform:rotate(45deg)}
+.introbox summary:focus-visible{outline:2px solid var(--accent2);outline-offset:4px;border-radius:6px}
+.introbox p{margin-top:10px;color:var(--muted);animation:fadeup .35s ease both}
 </style>
 <h2>Cómo va ahora</h2>
 <p class="sub" id="ahora-sub">Cargando los datos…</p>
-<div class="introbox" id="intro-note" hidden><b>Introducción</b>Del 18 al 27 de diciembre solo se cumple dormir a las 23:30, despertarse a las 6:30 y trabajar. Todavía no hay racha. La rutina completa arranca el 28 de diciembre.</div>
+<details class="introbox" id="intro-note" hidden><summary>Introducción</summary><p>Del 18 al 23 de diciembre es la introducción: solo se cumple dormir a las 23:30, despertarse a las 6:30 y trabajar. No se exige estudio, lectura, proyecto video ni gimnasio, y todavía no hay racha.</p><p>Del 23 al 27 de diciembre Juan Cruz está de viaje en otra provincia, así que no hay horarios ni puntaje.</p><p>El 28 de diciembre vuelve y arranca la rutina completa, con racha, logros y estados de semana.</p></details>
 <div class="tiles">
   <div class="tile main"><div class="k">Puntaje de la semana en curso</div><div class="v num" id="t-score">—</div><div class="d" id="t-score-d"></div></div>
   <div class="tile"><div class="k">Racha de días</div><div class="v num" id="t-streak">—</div><div class="d" id="t-streak-d">días seguidos cumplidos</div></div>
@@ -350,6 +395,8 @@ footer p + p{margin-top:6px}
   if(!reduce)document.documentElement.classList.add('js-anim');
   var first=true;
   var FULL='2026-12-28';
+  var TRAVEL=['2026-12-24','2026-12-25','2026-12-26','2026-12-27'];
+  var lastData=null;
   var SEL='.a,.steps li,section h2,.sub,.goals li,.pts,.rule,section h3,.note,.tile,.day,.week,.more';
   var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.1}):null;
   function prep(){
@@ -483,6 +530,89 @@ footer p + p{margin-top:6px}
     });
     $('logros-sub').textContent=n+' de '+LOGROS.length+' conseguidos. Se desbloquean solos a medida que se cumple.';
   }
+  var CAL_START='2026-12-18',CAL_END='2027-02-28';
+  var calSel=null,calY=2026,calM=12,calBuilt=false;
+  function pad(n){return n<10?'0'+n:''+n}
+  function isoOf(y,m,d){return y+'-'+pad(m)+'-'+pad(d)}
+  function dowOf(iso){var p=parts(iso);return (new Date(Date.UTC(p.y,p.m-1,p.d)).getUTCDay()+6)%7}
+  function planParaFecha(iso){
+    if(iso<CAL_START||iso>CAL_END)return {kind:'out'};
+    if(TRAVEL.indexOf(iso)>-1)return {kind:'trip'};
+    var i=dowOf(iso);
+    if(iso>=FULL)return {kind:'full',rows:planDe(i)};
+    var base=[['6:30','Despertarse','','sleep']],end=[['23:00 a 23:30','Cierre del día','Se registra todo en la planilla','sleep'],['23:30','A dormir','','sleep']],rows;
+    if(iso==='2026-12-23'){
+      return {kind:'intro',rows:[['6:30','Despertarse','','sleep'],['7:30','Caminata','Con audio para arrancar el día','free'],['8:00 a 12:00','Pasantía','','work'],['Después','Viaje a otra provincia','Sin horarios fijos','free']],note:'Último día de la introducción. Después empieza el viaje.'};
+    }
+    if(i<=4)rows=base.concat([['7:30','Caminata','Con audio para arrancar el día','free'],['8:00 a 12:00','Pasantía','','work'],['12:00 a 13:00','Almuerzo','','free'],['Resto del día','Libre','Todavía no se exige estudio, lectura ni gimnasio','free']],end);
+    else if(i===5)rows=base.concat([['9:00','Supermercado','','free'],['10:30 a 13:30','Limpieza','Con tope a las 16:00','free'],['Después','Tarde libre','','free']],end);
+    else rows=base.concat([['Todo el día','Día libre','Con una actividad elegida de antemano','free'],['20:00','Revisión de la semana','Se mira qué se cumplió y qué viene','project']],end);
+    return {kind:'intro',rows:rows,note:'Día de introducción: solo se cumple dormir, despertarse y trabajar.'};
+  }
+  function dotFor(iso){
+    if(!lastData||iso<FULL)return null;
+    var x=null;lastData.days.forEach(function(d){if(d.date===iso)x=d});
+    if(!x||!x.estado)return null;
+    return x.estado==='PERFECTO'?'dp':(x.estado==='CUMPLIDO'?'dk':'db');
+  }
+  function calDetalle(iso){
+    var box=$('caldet');box.textContent='';
+    var p=planParaFecha(iso),pr=parts(iso),i=dowOf(iso);
+    box.appendChild(el('h3',null,DIAS_L[i]+' '+pr.d+' de '+MESES_L[pr.m-1]));
+    if(p.kind==='trip'){
+      var v=el('div','vac');v.appendChild(el('b',null,'Juan Cruz de vacaciones'));
+      v.appendChild(el('span',null,'Está de viaje en otra provincia, por eso no tiene horarios.'));box.appendChild(v);return;
+    }
+    if(p.kind==='out'){box.appendChild(el('p','note2','El calendario llega hasta el 28 de febrero.'));return}
+    var tag=p.kind==='intro'?['intro','Introducción']:['perfect','Rutina completa'];
+    box.appendChild(el('span','pill tg '+tag[0],tag[1]));
+    if(p.note)box.appendChild(el('p','note2',p.note));
+    var tl=el('div','tl');
+    p.rows.forEach(function(x,n){
+      var row=el('div','tr k-'+x[3]);row.style.animationDelay=(n*30)+'ms';
+      row.appendChild(el('div','h',x[0]));row.appendChild(el('div','dot'));
+      var t=el('div','t',x[1]);if(x[2])t.appendChild(el('small',null,x[2]));
+      row.appendChild(t);tl.appendChild(row);
+    });
+    box.appendChild(tl);
+  }
+  function calGrid(){
+    var g=$('calgrid');g.textContent='';
+    $('calmonth').textContent=MESES_L[calM-1].charAt(0).toUpperCase()+MESES_L[calM-1].slice(1)+' '+calY;
+    ['L','M','M','J','V','S','D'].forEach(function(w){g.appendChild(el('div','wd',w))});
+    var first=dowOf(isoOf(calY,calM,1)),n=new Date(Date.UTC(calY,calM,0)).getUTCDate(),t=today();
+    for(var k=0;k<first;k++)g.appendChild(el('div'));
+    for(var d=1;d<=n;d++){
+      var iso=isoOf(calY,calM,d),b=el('button','cd',String(d));b.type='button';
+      b.setAttribute('aria-label',DIAS_L[dowOf(iso)]+' '+d+' de '+MESES_L[calM-1]);
+      if(iso<CAL_START||iso>CAL_END){b.disabled=true}
+      else{
+        if(TRAVEL.indexOf(iso)>-1)b.classList.add('trip');else if(iso<FULL)b.classList.add('intro');
+        if(iso===t)b.classList.add('today');
+        if(iso===calSel)b.classList.add('sel');
+        var dt=dotFor(iso);if(dt){var dot=el('i',dt);b.appendChild(dot)}
+        (function(x){b.addEventListener('click',function(){calSel=x;calGrid();calDetalle(x)})})(iso);
+      }
+      g.appendChild(b);
+    }
+    $('calprev').disabled=(calY===2026&&calM===12);
+    $('calnext').disabled=(calY===2027&&calM===2);
+  }
+  function calOpen(){
+    var t=today();
+    if(!calSel)calSel=(t>=CAL_START&&t<=CAL_END)?t:CAL_START;
+    var p=parts(calSel);calY=p.y;calM=p.m;
+    calGrid();calDetalle(calSel);
+  }
+  (function(){
+    var btn=$('calbtn'),panel=$('calpanel');
+    btn.addEventListener('click',function(){
+      var open=panel.hidden;panel.hidden=!open;btn.setAttribute('aria-expanded',open?'true':'false');
+      if(open&&!calBuilt){calBuilt=true;calOpen()}
+    });
+    $('calprev').addEventListener('click',function(){calM--;if(calM<1){calM=12;calY--}calGrid()});
+    $('calnext').addEventListener('click',function(){calM++;if(calM>12){calM=1;calY++}calGrid()});
+  })();
   function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date())}
   function parts(iso){var p=iso.split('-');return {y:+p[0],m:+p[1],d:+p[2]}}
   function short(iso){var p=parts(iso);return p.d+' '+MESES[p.m-1]}
@@ -492,6 +622,7 @@ footer p + p{margin-top:6px}
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 
   function dayState(d,t){
+    if(TRAVEL.indexOf(d.date)>-1)return {cls:'intro',label:'De vacaciones'};
     if(d.date<FULL){
       if(d.estado)return {cls:'intro',label:'Introducción'};
       if(d.date<t)return {cls:'',label:'Sin cargar'};
@@ -532,10 +663,10 @@ footer p + p{margin-top:6px}
       var s=dayState(d,t),row=el('div','day'+(d.date===t?' today':''));
       var top=el('div','top');
       var nm=el('div','nm',d.dow);nm.appendChild(el('small',null,short(d.date)));
-      var meter=el('div','meter'),bar=el('i',s.cls);bar.style.width=(d.pct!=null?Math.round(d.pct*100):0)+'%';meter.appendChild(bar);
+      var meter=el('div','meter'),bar=el('i',s.cls);bar.style.width=(d.pct!=null&&TRAVEL.indexOf(d.date)<0?Math.round(d.pct*100):0)+'%';meter.appendChild(bar);
       top.appendChild(nm);top.appendChild(meter);
       var right=el('div');right.style.display='flex';right.style.gap='10px';right.style.alignItems='center';
-      if(d.pct!=null){var pc=el('span','pc num',pct(d.pct));right.appendChild(pc)}
+      if(d.pct!=null&&TRAVEL.indexOf(d.date)<0){var pc=el('span','pc num',pct(d.pct));right.appendChild(pc)}
       right.appendChild(el('span','pill '+s.cls,s.label));
       top.appendChild(right);row.appendChild(top);
       if(d.estado){var c=el('div','chips');chipsFor(d).forEach(function(x){c.appendChild(x)});row.appendChild(c)}
@@ -544,15 +675,19 @@ footer p + p{margin-top:6px}
   }
 
   function weekRow(w){
-    var s=weekState(w),row=el('div','week');
+    var s=weekState(w),row=el('div','week'),intro=w.estado==='INTRODUCCIÓN';
     var t=el('div','t','Semana '+w.n);t.appendChild(el('small',null,short(w.from)+' al '+short(w.to)));
     row.appendChild(t);row.appendChild(el('span','pill '+s.cls,s.label));
-    var m=el('div','meter'),b=el('i',s.cls);b.style.width=(w.score!=null?Math.round(w.score*100):0)+'%';m.appendChild(b);row.appendChild(m);
     var st=el('div','st'),add=function(a,b2){var sp=el('span');sp.appendChild(el('b',null,a));sp.appendChild(document.createTextNode(' '+b2));st.appendChild(sp)};
-    add(w.score!=null?pct(w.score):'—','puntaje');
-    add(String(w.cumplidos),w.cumplidos===1?'día cumplido':'días cumplidos');
-    add(h(w.horas)+' h','de estudio');
-    if(w.sinCargar>0)add(String(w.sinCargar),(w.sinCargar===1?'día sin cargar':'días sin cargar'));
+    if(intro){
+      st.appendChild(el('span',null,'Sin puntaje de semana ni racha'));
+    }else{
+      var m=el('div','meter'),b=el('i',s.cls);b.style.width=(w.score!=null?Math.round(w.score*100):0)+'%';m.appendChild(b);row.appendChild(m);
+      add(w.score!=null?pct(w.score):'—','puntaje');
+      add(String(w.cumplidos),w.cumplidos===1?'día cumplido':'días cumplidos');
+      add(h(w.horas)+' h','de estudio');
+      if(w.sinCargar>0)add(String(w.sinCargar),(w.sinCargar===1?'día sin cargar':'días sin cargar'));
+    }
     row.appendChild(st);return row;
   }
   function renderWeeks(weeks,ref){
@@ -566,7 +701,7 @@ footer p + p{margin-top:6px}
   }
 
   function render(data){
-    var t=today(),start=data.start;FULL=data.full||FULL;
+    var t=today(),start=data.start;FULL=data.full||FULL;if(data.viaje&&data.viaje.length)TRAVEL=data.viaje;lastData=data;
     var weeks=data.weeks.filter(function(w){return w.to>=start});
     var ref=t<start?start:t;
     var cur=weeks.filter(function(w){return w.from<=ref&&ref<=w.to})[0]||weeks[0];
@@ -575,8 +710,9 @@ footer p + p{margin-top:6px}
     if(t<start){$('ahora-sub').textContent='El proyecto arranca el '+long(start)+'. Hasta entonces no hay datos.'}
     else{$('ahora-sub').textContent='Semana '+cur.n+', del '+long(cur.from)+' al '+long(cur.to)+'.'}
 
-    $('t-score').textContent=cur&&cur.score!=null?pct(cur.score):'—';
-    $('t-score-d').textContent=cur?(weekState(cur).label+(cur.sinCargar>0?' · '+cur.sinCargar+(cur.sinCargar===1?' día sin cargar':' días sin cargar'):'')):'';
+    var introW=cur&&cur.estado==='INTRODUCCIÓN';
+    $('t-score').textContent=cur&&cur.score!=null&&!introW?pct(cur.score):'—';
+    $('t-score-d').textContent=cur?(weekState(cur).label+(!introW&&cur.sinCargar>0?' · '+cur.sinCargar+(cur.sinCargar===1?' día sin cargar':' días sin cargar'):'')):'';
     var r=0;weeks.forEach(function(w){if(w.estado==='CUMPLIDA'||w.estado==='PERFECTA')r=w.racha;else if(w.estado==='NO CUMPLIDA')r=0});
     $('t-racha').textContent=String(r);
     $('t-horas').textContent=cur?h(cur.horas):'—';
@@ -595,6 +731,7 @@ footer p + p{margin-top:6px}
     $('t-30-d').textContent=st.l30>0?st.l30ok+' de '+st.l30+(st.l30===1?' día cumplido':' días cumplidos'):'sin días cargados';
     $('t-total').textContent=h(st.tot);
     renderLogros(st);
+    if(calBuilt){calGrid()}
     prep();countUp('t-score');countUp('t-streak');countUp('t-racha');countUp('t-perf');countUp('t-30');countUp('t-horas');countUp('t-total');first=false;
     if(data.updated){
       var u=new Date(data.updated);
