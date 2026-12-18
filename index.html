@@ -123,7 +123,6 @@ body::before{background:radial-gradient(circle at 15% 8%,color-mix(in srgb,var(-
 
 <section id="hoy">
 <h2>Hoy</h2>
-<p class="sub">Lo que le toca a Juan Cruz en este momento, con sus horarios.</p>
 <div class="hoybox" id="hoybox" aria-live="polite"></div>
 <button type="button" class="calbtn" id="hoycal">Ver otros días en el calendario</button>
 </section>
@@ -473,16 +472,24 @@ footer p + p{margin-top:6px}
     r.push(['23:00 a 23:30','Cierre del día','Se registra todo en la planilla','sleep'],['23:30','A dormir','','sleep']);
     return r;
   }
-  function weekdayIndex(){
-    var n=new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short'}).format(new Date());
-    return ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(n);
-  }
+  function weekdayIndex(){return dowOf(today())}
+  var curDay=-1;
   function showDay(i){
     var tabs=$('dtabs').children;
     Array.prototype.forEach.call(tabs,function(b,j){b.setAttribute('aria-selected',j===i?'true':'false')});
+    curDay=i;
     var box=$('tl');box.textContent='';
     box.setAttribute('aria-label',DIAS_L[i]);
-    planDe(i).forEach(function(x,n){
+    var rows=planDe(i),tn=today();
+    if(tn<FULL&&i===weekdayIndex()){
+      var p=planParaFecha(tn);
+      if(p.kind==='trip'){
+        var v=el('div','vac');v.appendChild(el('b',null,'Juan Cruz de vacaciones'));
+        v.appendChild(el('span',null,'Está de viaje en otra provincia, por eso no tiene horarios.'));box.appendChild(v);return;
+      }
+      if(p.rows)rows=p.rows;
+    }
+    rows.forEach(function(x,n){
       var row=el('div','tr k-'+x[3]);row.style.animationDelay=(n*35)+'ms';
       row.appendChild(el('div','h',x[0]));row.appendChild(el('div','dot'));
       var t=el('div','t',x[1]);if(x[2])t.appendChild(el('small',null,x[2]));
@@ -762,8 +769,9 @@ footer p + p{margin-top:6px}
     renderLogros(st);
     if(calBuilt){calGrid()}
     var th=t<CAL_START?CAL_START:t;calDetalle(th>CAL_END?CAL_END:th,'hoybox',true);
+    showDay(curDay>=0?curDay:Math.max(0,weekdayIndex()));
     var pf=$('prefull');
-    if(t<FULL){pf.hidden=false;pf.textContent='Estos horarios empiezan el 28 de diciembre. Hasta entonces rigen los plazos: para ver qué toca cada día, abrí el calendario de abajo.'}else{pf.hidden=true}
+    if(t<FULL){pf.hidden=false;pf.textContent='Hasta el 28 de diciembre rigen los plazos, así que el día de hoy muestra lo que toca hoy. Los demás días muestran la rutina completa, que empieza el 28. Para ver qué toca cada fecha, abrí el calendario de abajo.'}else{pf.hidden=true}
     prep();countUp('t-score');countUp('t-streak');countUp('t-racha');countUp('t-perf');countUp('t-30');countUp('t-horas');countUp('t-total');first=false;
     if(data.updated){
       var u=new Date(data.updated);
